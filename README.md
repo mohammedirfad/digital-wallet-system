@@ -35,7 +35,7 @@ For example, a registration body can be:
 }
 ```
 
-The access token is in `data.tokens.accessToken`. A deposit body can be `{"amount": 500, "currency": "USD", "description": "Test deposit"}`. To test transfers, register a second user and use their email as `recipientEmail` with an amount.
+The access token is in `data.tokens.accessToken`. A deposit body can be `{"amount": 500, "currency": "USD", "description": "Test deposit"}`. For transfers, provide **exactly one** recipient field: either `recipientEmail` or `recipientWalletNumber`, along with the amount. Do not send both recipient fields.
 
 Swagger is an interactive HTTP client, so the API must be running and MongoDB must show as connected at `/health`. The UI loads its presentation files from the Swagger UI CDN; the OpenAPI document and API requests are served by this application.
 

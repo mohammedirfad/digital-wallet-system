@@ -141,7 +141,22 @@ export const openApiDocument = {
       post: {
         tags: ['Transactions'], summary: 'Transfer funds to another user', security: bearer,
         parameters: [{ $ref: '#/components/parameters/idempotencyKey' }],
-        requestBody: { required: true, content: json({ type: 'object', required: ['amount'], additionalProperties: false, properties: { recipientEmail: { type: 'string', format: 'email' }, recipientWalletNumber: { type: 'string', pattern: '^WLT\\d{12}$' }, amount, currency, description: { type: 'string', maxLength: 200 } }, description: 'Provide exactly one of recipientEmail or recipientWalletNumber.' }) },
+        requestBody: {
+          required: true,
+          content: json({
+            oneOf: [
+              {
+                type: 'object', required: ['recipientEmail', 'amount'], additionalProperties: false,
+                properties: { recipientEmail: { type: 'string', format: 'email', example: 'prasad@example.com' }, amount, currency, description: { type: 'string', maxLength: 200 } },
+              },
+              {
+                type: 'object', required: ['recipientWalletNumber', 'amount'], additionalProperties: false,
+                properties: { recipientWalletNumber: { type: 'string', pattern: '^WLT\\d{12}$', example: 'WLT460705973397' }, amount, currency, description: { type: 'string', maxLength: 200 } },
+              },
+            ],
+            description: 'Use exactly one recipient identifier: recipientEmail or recipientWalletNumber.',
+          }),
+        },
         responses: { '200': success(transaction), '201': success(transaction), '400': errorResponse, '403': errorResponse, '404': errorResponse, '409': errorResponse, '422': errorResponse, '429': errorResponse },
       },
     },
