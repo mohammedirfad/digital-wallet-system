@@ -144,17 +144,25 @@ export const openApiDocument = {
         requestBody: {
           required: true,
           content: json({
-            oneOf: [
-              {
-                type: 'object', required: ['recipientEmail', 'amount'], additionalProperties: false,
-                properties: { recipientEmail: { type: 'string', format: 'email', example: 'prasad@example.com' }, amount, currency, description: { type: 'string', maxLength: 200 } },
-              },
-              {
-                type: 'object', required: ['recipientWalletNumber', 'amount'], additionalProperties: false,
-                properties: { recipientWalletNumber: { type: 'string', pattern: '^WLT\\d{12}$', example: 'WLT460705973397' }, amount, currency, description: { type: 'string', maxLength: 200 } },
-              },
-            ],
-            description: 'Use exactly one recipient identifier: recipientEmail or recipientWalletNumber.',
+            type: 'object',
+            required: ['amount'],
+            additionalProperties: false,
+            properties: {
+              recipientEmail: { type: 'string', format: 'email', example: 'prasad@example.com' },
+              recipientWalletNumber: { type: 'string', pattern: '^WLT\\d{12}$', example: 'WLT460705973397' },
+              amount,
+              currency,
+              description: { type: 'string', maxLength: 200 },
+            },
+            anyOf: [{ required: ['recipientEmail'] }, { required: ['recipientWalletNumber'] }],
+            description: 'Provide at least one recipient identifier. If both are supplied, they must belong to the same recipient.',
+            example: {
+              recipientEmail: 'prasad@example.com',
+              recipientWalletNumber: 'WLT460705973397',
+              amount: 2,
+              currency: 'USD',
+              description: 'string',
+            },
           }),
         },
         responses: { '200': success(transaction), '201': success(transaction), '400': errorResponse, '403': errorResponse, '404': errorResponse, '409': errorResponse, '422': errorResponse, '429': errorResponse },

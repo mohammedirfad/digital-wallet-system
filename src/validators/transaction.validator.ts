@@ -23,8 +23,8 @@ export const transferSchema = z
     description: descriptionSchema,
   })
   .strict()
-  .refine((d) => Boolean(d.recipientEmail) !== Boolean(d.recipientWalletNumber), {
-    message: 'Provide exactly one of recipientEmail or recipientWalletNumber',
+  .refine((d) => Boolean(d.recipientEmail || d.recipientWalletNumber), {
+    message: 'Provide recipientEmail, recipientWalletNumber, or both',
     path: ['recipientEmail'],
   });
 

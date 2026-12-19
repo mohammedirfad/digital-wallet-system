@@ -64,7 +64,8 @@ async function replayOrConflict(
       const transferInput = input as TransferInput;
       if (transferInput.recipientWalletNumber) {
         sameRequest = existing.counterparty?.walletNumber === transferInput.recipientWalletNumber;
-      } else if (transferInput.recipientEmail) {
+      }
+      if (sameRequest && transferInput.recipientEmail) {
         const recipient = await User.findOne({ email: transferInput.recipientEmail }).select('_id').lean();
         sameRequest = Boolean(recipient && String(existing.counterparty?.user) === String(recipient._id));
       }
@@ -206,6 +207,18 @@ function insufficientFunds(balance: number, needed: number, currency: string) {
 }
 
 async function resolveRecipient(input: TransferInput) {
+  if (input.recipientEmail && input.recipientWalletNumber) {
+    const [wallet, user] = await Promise.all([
+      Wallet.findOne({ walletNumber: input.recipientWalletNumber }),
+      User.findOne({ email: input.recipientEmail }),
+    ]);
+    if (!wallet || !user || !user.isActive) throw AppError.notFound('Recipient not found', 'RECIPIENT_NOT_FOUND');
+    if (String(wallet.user) !== String(user._id)) {
+      throw AppError.badRequest('recipientEmail and recipientWalletNumber must identify the same recipient', 'RECIPIENT_MISMATCH');
+    }
+    return { user, wallet };
+  }
+
   if (input.recipientWalletNumber) {
     const wallet = await Wallet.findOne({ walletNumber: input.recipientWalletNumber });
     if (!wallet) throw AppError.notFound('Recipient wallet not found', 'RECIPIENT_NOT_FOUND');

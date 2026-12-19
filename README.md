@@ -35,7 +35,7 @@ For example, a registration body can be:
 }
 ```
 
-The access token is in `data.tokens.accessToken`. A deposit body can be `{"amount": 500, "currency": "USD", "description": "Test deposit"}`. For transfers, provide **exactly one** recipient field: either `recipientEmail` or `recipientWalletNumber`, along with the amount. Do not send both recipient fields.
+The access token is in `data.tokens.accessToken`. A deposit body can be `{"amount": 500, "currency": "USD", "description": "Test deposit"}`. For transfers, provide `recipientEmail`, `recipientWalletNumber`, or both, along with the amount. When both are supplied, they must identify the same recipient or the API returns `400 RECIPIENT_MISMATCH`.
 
 Swagger is an interactive HTTP client, so the API must be running and MongoDB must show as connected at `/health`. The UI loads its presentation files from the Swagger UI CDN; the OpenAPI document and API requests are served by this application.
 
@@ -88,7 +88,7 @@ Money endpoints accept an optional `Idempotency-Key` header (8–64 chars). Repe
 
 | Status | Used for (codes) |
 |---|---|
-| 400 | VALIDATION_ERROR, INVALID_JSON, INVALID_ID, SELF_TRANSFER, AMOUNT_TOO_SMALL, INVALID_IDEMPOTENCY_KEY |
+| 400 | VALIDATION_ERROR, INVALID_JSON, INVALID_ID, SELF_TRANSFER, RECIPIENT_MISMATCH, AMOUNT_TOO_SMALL, INVALID_IDEMPOTENCY_KEY |
 | 401 | TOKEN_MISSING/MALFORMED/EXPIRED/INVALID/REVOKED, INVALID_CREDENTIALS, INVALID_REFRESH_TOKEN, REFRESH_TOKEN_REUSED |
 | 403 | FRAUD_SUSPECTED, ACCOUNT_DISABLED, CORS_FORBIDDEN |
 | 404 | RECIPIENT_NOT_FOUND, TRANSACTION_NOT_FOUND, WALLET_NOT_FOUND, ROUTE_NOT_FOUND |
